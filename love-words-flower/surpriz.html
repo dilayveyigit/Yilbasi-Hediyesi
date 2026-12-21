@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Senin İçin — 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./surpriz.css" />
+</head>
+<body>
+  <!-- 1) Çiçek Sahnesi (zarfa tıklanınca 0. saniyeden yüklenir) -->
+  <iframe
+    id="flower-frame"
+    title="Senin için çiçek"
+    allow="autoplay"
+  ></iframe>
+
+  <!-- 2) Açılış Ekranı: Çok dilli arka plan + altın detaylı zarf -->
+  <section id="intro-screen" class="intro-screen">
+    <canvas id="intro-ambient" class="ambient-canvas" aria-hidden="true"></canvas>
+
+    <div id="intro-date" class="intro-date">
+      <span class="intro-date-line" aria-hidden="true"></span>
+      <span>2027</span>
+      <span class="intro-date-line" aria-hidden="true"></span>
+    </div>
+
+    <div class="envelope-float">
+      <button
+        id="open-envelope"
+        class="envelope-btn"
+        type="button"
+        aria-label="Zarfı aç"
+      >
+        <span class="envelope-glow" aria-hidden="true"></span>
+
+        <span class="envelope-body" aria-hidden="true">
+          <span class="envelope-shimmer"></span>
+        </span>
+
+        <span class="envelope-letter" aria-hidden="true">
+          <span class="letter-line letter-line--short"></span>
+          <span class="letter-line"></span>
+          <span class="letter-line letter-line--mid"></span>
+        </span>
+
+        <span class="envelope-pocket" aria-hidden="true"></span>
+
+        <!-- İnce şampanya-altın kat çizgileri -->
+        <svg
+          class="envelope-lines"
+          viewBox="0 0 280 190"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="env-gold-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffe2b8" stop-opacity="0.58" />
+              <stop offset="50%" stop-color="#ffb3c8" stop-opacity="0.4" />
+              <stop offset="100%" stop-color="#ffe2b8" stop-opacity="0.55" />
+            </linearGradient>
+          </defs>
+          <path d="M 0,190 L 116,92 M 280,190 L 164,92" fill="none" stroke="rgba(255, 226, 184, 0.14)" stroke-width="1" />
+          <path d="M 0,2 L 140,113 L 280,2" fill="none" stroke="rgba(0, 0, 0, 0.42)" stroke-width="3.2" />
+          <path d="M 0,0 L 140,106.4 L 280,0" fill="none" stroke="url(#env-gold-stroke)" stroke-width="1.2" />
+          <rect x="0.75" y="0.75" width="278.5" height="188.5" rx="9.5" fill="none" stroke="rgba(255, 226, 184, 0.24)" stroke-width="1" />
+        </svg>
+
+        <span class="envelope-flap" aria-hidden="true">
+          <svg
+            class="envelope-flap-lines"
+            viewBox="0 0 280 190"
+            preserveAspectRatio="none"
+          >
+            <defs>
+              <linearGradient id="env-flap-stroke" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ffe2b8" stop-opacity="0.45" />
+                <stop offset="50%" stop-color="#ffe2b8" stop-opacity="0.85" />
+                <stop offset="100%" stop-color="#ffe2b8" stop-opacity="0.45" />
+              </linearGradient>
+            </defs>
+            <path d="M 0,0 L 140,110.2 L 280,0" fill="none" stroke="url(#env-flap-stroke)" stroke-width="2.4" />
+          </svg>
+        </span>
+
+        <span class="envelope-seal" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="21" height="21">
+            <path
+              d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+              fill="currentColor"
+            />
+          </svg>
+        </span>
+      </button>
+    </div>
+
+    <h1 id="intro-title" class="intro-title">Senin için</h1>
+    <p id="intro-hint" class="intro-hint">açmak için zarfa dokun</p>
+  </section>
+
+  <!-- 3) Sahne Üstü Kontroller -->
+  <div id="hud" class="hud" aria-hidden="true">
+    <div class="hud-top">
+      <button id="music-toggle" class="icon-btn" type="button" hidden>
+        Müziği Kapat
+      </button>
+      <button id="replay-btn" class="icon-btn" type="button">
+        Tekrar İzle
+      </button>
+    </div>
+
+    <div class="hud-bottom">
+      <button id="open-note-btn" class="note-trigger" type="button">
+        Notu Aç
+      </button>
+    </div>
+  </div>
+
+  <!-- 4) Final Not Penceresi -->
+  <div
+    id="note-overlay"
+    class="note-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="note-year"
+  >
+    <canvas id="note-ambient" class="ambient-canvas" aria-hidden="true"></canvas>
+
+    <div id="note-card" class="note-card">
+      <div class="note-header">
+        <span class="note-header-line" aria-hidden="true"></span>
+        <span id="note-year" class="note-year">2027</span>
+        <span class="note-header-line" aria-hidden="true"></span>
+      </div>
+      <p id="note-text" class="note-text"></p>
+      <button id="close-note-btn" class="close-btn" type="button">
+        Çiçeğe Dön
+      </button>
+    </div>
+  </div>
+
+  <!-- 5) Vortex, Toplanma ve Dağılma Partikül Katmanı -->
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+  <!-- Müzik eklendiğinde JS bu etiketi yönetir -->
+  <audio id="bg-music" loop preload="auto"></audio>
+
+  <script src="./surpriz.js"></script>
+</body>
+</html>

@@ -1,0 +1,580 @@
+:root {
+  --bg: #050205;
+  --surface: rgba(18, 7, 15, 0.72);
+  --rose: #ffb3c8;
+  --blush: #ffe1ec;
+  --champagne: #ffe2b8;
+  --seal: #e63963;
+  --border: rgba(255, 226, 184, 0.28);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--blush);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+/* Çiçek iframe'i */
+#flower-frame {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  z-index: 1;
+  background: var(--bg);
+}
+
+/* Çok dilli yazı ve toz katmanı (açılışta ve notta) */
+.ambient-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+/* Tüm vortex, toplanma ve dağılma partiküllerini çizen üst katman */
+#particle-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 40;
+  pointer-events: none;
+}
+
+/* ---- 1) Açılış Ekranı & Zarf ---- */
+.intro-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  background: radial-gradient(circle at 50% 46%, #1f0c18 0%, #090307 58%, #040104 100%);
+  transition: opacity 0.95s ease, visibility 0.95s ease;
+}
+
+.intro-date,
+.envelope-float,
+.intro-title,
+.intro-hint {
+  position: relative;
+  z-index: 2;
+}
+
+.intro-screen.is-dissolving .ambient-canvas {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.intro-screen.is-dissolving .intro-date,
+.intro-screen.is-dissolving .envelope-float,
+.intro-screen.is-dissolving .intro-title,
+.intro-screen.is-dissolving .intro-hint {
+  opacity: 0;
+  filter: blur(8px);
+  transform: scale(0.94);
+  transition: opacity 0.35s ease, filter 0.38s ease, transform 0.38s ease;
+}
+
+.intro-screen.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Zarfın üstündeki sade 2027 başlığı */
+.intro-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.36em;
+  color: rgba(255, 226, 184, 0.78);
+  text-indent: 0.36em;
+}
+
+.intro-date-line,
+.note-header-line {
+  display: block;
+  width: 34px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 226, 184, 0.65),
+    transparent
+  );
+}
+
+/* Zarfın yavaşça havada süzülme hareketi */
+.envelope-float {
+  animation: floatEnvelope 5.4s ease-in-out infinite;
+}
+
+@keyframes floatEnvelope {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+.intro-screen.is-dissolving .envelope-float,
+.envelope-float.is-paused {
+  animation-play-state: paused;
+}
+
+.envelope-btn {
+  position: relative;
+  width: min(76vw, 280px);
+  aspect-ratio: 280 / 190;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  perspective: 1000px;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.envelope-btn:hover {
+  transform: scale(1.035);
+}
+
+.envelope-btn:hover .envelope-glow {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+.envelope-glow {
+  position: absolute;
+  inset: -24%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 115, 160, 0.3) 0%,
+    rgba(255, 226, 184, 0.08) 42%,
+    transparent 68%
+  );
+  filter: blur(20px);
+  opacity: 0.85;
+  pointer-events: none;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.envelope-body {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(155deg, #2d1222 0%, #170812 65%, #11050d 100%);
+  box-shadow:
+    0 26px 65px rgba(0, 0, 0, 0.72),
+    0 0 28px rgba(255, 140, 180, 0.08),
+    inset 0 1px 0 rgba(255, 226, 184, 0.25);
+}
+
+/* Zarfın üzerinden yavaşça geçen ipeksi ışık parlaması */
+.envelope-shimmer {
+  position: absolute;
+  top: -50%;
+  left: -80%;
+  width: 65%;
+  height: 200%;
+  transform: rotate(22deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 226, 184, 0.09) 46%,
+    rgba(255, 225, 236, 0.14) 50%,
+    rgba(255, 226, 184, 0.05) 54%,
+    transparent 100%
+  );
+  animation: silkShimmer 6.2s ease-in-out infinite;
+}
+
+@keyframes silkShimmer {
+  0%, 15% { left: -85%; opacity: 0; }
+  30% { opacity: 1; }
+  62%, 100% { left: 135%; opacity: 0; }
+}
+
+/* İçerideki mektup kağıdı */
+.envelope-letter {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 10%;
+  bottom: 12%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 0.45rem;
+  padding-top: 1.15rem;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #fff2f6 0%, #ffdce8 100%);
+  box-shadow: inset 0 0 0 1px rgba(230, 57, 99, 0.12);
+  opacity: 0.94;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+}
+
+.letter-line {
+  display: block;
+  width: 64%;
+  height: 1.5px;
+  border-radius: 2px;
+  background: rgba(168, 72, 108, 0.25);
+}
+
+.letter-line--short {
+  width: 28%;
+  background: rgba(202, 146, 92, 0.52);
+  margin-bottom: 0.18rem;
+}
+
+.letter-line--mid {
+  width: 48%;
+}
+
+.envelope-pocket {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 0 0 10px 10px;
+  background: linear-gradient(180deg, #351628 0%, #1c0b16 100%);
+  clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+}
+
+/* İnce şampanya-altın kat izleri ve kenarlık */
+.envelope-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  border-radius: 10px;
+}
+
+.envelope-flap {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(180deg, #4b1e38 0%, #2c1121 100%);
+  clip-path: polygon(0 0, 50% 58%, 100% 0);
+  transform-origin: top center;
+  transition: transform 0.44s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.envelope-flap-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Çift halkalı balmumu kalp mührü */
+.envelope-seal {
+  position: absolute;
+  top: 54%;
+  left: 50%;
+  z-index: 6;
+  width: 50px;
+  height: 50px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--blush);
+  background: radial-gradient(circle at 34% 28%, #ff6c96 0%, var(--seal) 62%, #8e1332 100%);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.52),
+    0 0 24px rgba(230, 57, 99, 0.72),
+    inset 0 0 0 3px rgba(255, 225, 236, 0.22),
+    inset 0 2px 5px rgba(255, 255, 255, 0.35);
+  animation: heartbeat 2s ease-in-out infinite;
+  transition: transform 0.26s ease, opacity 0.26s ease, box-shadow 0.26s ease;
+}
+
+.envelope-seal::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 226, 184, 0.32);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  14% { transform: translate(-50%, -50%) scale(1.09); }
+  28% { transform: translate(-50%, -50%) scale(1); }
+  42% { transform: translate(-50%, -50%) scale(1.06); }
+  70% { transform: translate(-50%, -50%) scale(1); }
+}
+
+/* Zarf açılma anı */
+.envelope-btn.is-opening .envelope-seal {
+  animation: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.42);
+}
+
+.envelope-btn.is-opening .envelope-flap {
+  transform: rotateX(176deg);
+  z-index: 0;
+}
+
+.envelope-btn.is-opening .envelope-letter {
+  transform: translateY(-34%);
+}
+
+.intro-title {
+  margin-top: 0.55rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(2.05rem, 6.2vw, 2.85rem);
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: 0.03em;
+  color: var(--blush);
+  text-shadow: 0 0 26px rgba(255, 179, 200, 0.28);
+}
+
+.intro-hint {
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 226, 184, 0.65);
+  animation: hintBreath 3s ease-in-out infinite;
+}
+
+@keyframes hintBreath {
+  0%, 100% { opacity: 0.52; }
+  50% { opacity: 0.92; }
+}
+
+/* ---- 2) Sahne Üstü Butonlar ---- */
+.hud {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.85s ease;
+}
+
+.hud.is-visible {
+  opacity: 1;
+}
+
+.hud-top {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
+  display: flex;
+  gap: 0.6rem;
+}
+
+.hud-bottom {
+  position: absolute;
+  bottom: max(1.6rem, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.icon-btn,
+.note-trigger,
+.close-btn {
+  pointer-events: auto;
+  font-family: inherit;
+  cursor: pointer;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--blush);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, opacity 0.55s ease;
+}
+
+.icon-btn {
+  padding: 0.5rem 0.95rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.03em;
+}
+
+.icon-btn:hover,
+.close-btn:hover {
+  background: rgba(255, 179, 200, 0.18);
+  border-color: rgba(255, 179, 200, 0.55);
+}
+
+.note-trigger {
+  padding: 0.82rem 2.1rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.3rem;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: var(--champagne);
+  border-color: rgba(255, 179, 200, 0.55);
+  box-shadow: 0 0 28px rgba(255, 140, 180, 0.3);
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+}
+
+.note-trigger.is-ready {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  animation: softGlow 2.6s ease-in-out infinite;
+}
+
+.note-trigger:hover {
+  transform: translateY(-2px) scale(1.03);
+  background: rgba(255, 115, 160, 0.22);
+}
+
+@keyframes softGlow {
+  0%, 100% { box-shadow: 0 0 22px rgba(255, 140, 180, 0.28); }
+  50% { box-shadow: 0 0 38px rgba(255, 179, 200, 0.58); }
+}
+
+/* ---- 3) Final Not Penceresi ---- */
+.note-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgba(7, 3, 6, 0.62);
+  backdrop-filter: blur(11px);
+  -webkit-backdrop-filter: blur(11px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.65s ease, visibility 0.65s ease;
+}
+
+.note-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.note-overlay.is-closing {
+  pointer-events: none;
+}
+
+.note-overlay.is-closing .ambient-canvas {
+  opacity: 0;
+}
+
+.note-card {
+  position: relative;
+  z-index: 2;
+  width: min(92vw, 540px);
+  padding: clamp(2.1rem, 6vw, 3.1rem) clamp(1.5rem, 5vw, 2.7rem);
+  text-align: center;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 226, 184, 0.34);
+  background: linear-gradient(160deg, rgba(34, 12, 24, 0.88), rgba(11, 4, 9, 0.92));
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7), 0 0 40px rgba(255, 140, 180, 0.14);
+  opacity: 0;
+  filter: blur(0px);
+  transform: scale(1);
+}
+
+.note-card.is-assembling {
+  opacity: 0;
+  filter: blur(6px);
+  transform: scale(1);
+  transition: none !important;
+}
+
+.note-card.is-visible {
+  opacity: 1;
+  filter: blur(0px);
+  transform: scale(1);
+  transition: opacity 0.72s ease, filter 0.72s ease;
+}
+
+.note-card.is-dissolving {
+  opacity: 0;
+  filter: blur(10px);
+  transform: scale(1.03);
+  transition: opacity 0.42s ease, filter 0.45s ease, transform 0.45s ease;
+}
+
+.note-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1.2rem;
+}
+
+.note-year {
+  display: inline-block;
+  font-size: 0.78rem;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  color: rgba(255, 226, 184, 0.85);
+}
+
+.note-text {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.45rem, 4.5vw, 2rem);
+  font-style: italic;
+  line-height: 1.48;
+  color: var(--blush);
+  margin-bottom: 1.95rem;
+}
+
+.note-heart {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: -0.1em;
+  margin-left: 0.12em;
+  color: #ff5c8a;
+  filter: drop-shadow(0 0 9px rgba(255, 92, 138, 0.75));
+  animation: heartSoftPulse 2s ease-in-out infinite;
+}
+
+.note-heart svg {
+  width: 0.88em;
+  height: 0.88em;
+}
+
+@keyframes heartSoftPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.16); }
+}
+
+.close-btn {
+  padding: 0.58rem 1.45rem;
+  font-size: 0.85rem;
+  color: rgba(255, 226, 184, 0.9);
+}
