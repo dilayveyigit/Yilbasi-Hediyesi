@@ -3,8 +3,26 @@
   <head>
 	<script>
   try {
-    if (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches)) {
-      Object.defineProperty(window, "devicePixelRatio", { get: () => 1, configurable: true });
+    const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ||
+      (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+    if (isMobile) {
+      Object.defineProperty(window, "devicePixelRatio", { get: () => 0.75, configurable: true });
+      const origGetContext = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, attrs) {
+        if (type === "webgl" || type === "webgl2" || type === "experimental-webgl") {
+          attrs = Object.assign({}, attrs, { antialias: false });
+        }
+        return origGetContext.call(this, type, attrs);
+      };
+      try {
+        if (window.CanvasRenderingContext2D) {
+          Object.defineProperty(CanvasRenderingContext2D.prototype, "shadowBlur", {
+            get: () => 0,
+            set: () => {},
+            configurable: true
+          });
+        }
+      } catch (e) {}
     }
   } catch (e) {}
 </script>
