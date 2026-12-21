@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
+	<script>
+  try {
+    if (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches)) {
+      Object.defineProperty(window, "devicePixelRatio", { get: () => 1, configurable: true });
+    }
+  } catch (e) {}
+</script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>The language of love</title>
